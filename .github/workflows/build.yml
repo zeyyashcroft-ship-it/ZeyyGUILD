@@ -1,16 +1,24 @@
-name: Build ZeyyGuild
+name: build
 on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o ZeyyGuild-source.zip -d project
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '25' }
+        with:
+          distribution: temurin
+          java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '9.2.0' }
-      - run: gradle build --no-daemon
-        working-directory: project
+        with:
+          gradle-version: '9.8.1'
+      - run: gradle build --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
-        with: { name: ZeyyGuild-jar, path: project/build/libs/*.jar }
+        with:
+          name: ZeyyGuild
+          path: build/libs/*.jar
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-report
+          path: build/reports/tests/test
