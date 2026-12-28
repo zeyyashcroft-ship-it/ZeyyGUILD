@@ -5,6 +5,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Cari source
+        run: |
+          zip=$(ls *.zip 2>/dev/null | sort -V | tail -1)
+          if [ -n "$zip" ]; then
+            unzip -oq "$zip" -d proj
+          fi
+          f=$(find . -name settings.gradle.kts | sort | head -1)
+          if [ -z "$f" ]; then
+            echo "Source tidak ditemukan"; ls -R; exit 1
+          fi
+          echo "DIR=$(dirname "$f")" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -12,13 +23,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.8.1'
-      - run: gradle build --no-daemon --stacktrace
+      - run: gradle -p "$DIR" build --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: ZeyyGuild
-          path: build/libs/*.jar
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: test-report
-          path: build/reports/tests/test
+          path: ${{ env.DIR }}/build/libs/*.jar
