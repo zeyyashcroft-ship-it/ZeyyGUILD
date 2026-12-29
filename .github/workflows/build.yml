@@ -12,9 +12,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.1.0
-      - run: unzip -o ZeyyGuild-tahap1.zip
+      - run: unzip -o "$(ls ZeyyGuild-tahap*.zip | sort -V | tail -1)"
       - run: gradle -p ZeyyGuild build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: ZeyyGuild
-          path: ZeyyGuild/build/libs/ZeyyGuild.jar
+          path: ZeyyGuild/build/libs/ZeyyGuild2.jar
