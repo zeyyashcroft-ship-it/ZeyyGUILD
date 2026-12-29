@@ -1,30 +1,20 @@
-name: build
+name: Build ZeyyGuild
 on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Cari source
-        run: |
-          zip=$(ls *.zip 2>/dev/null | sort -V | tail -1)
-          if [ -n "$zip" ]; then
-            unzip -oq "$zip" -d proj
-          fi
-          f=$(find . -name settings.gradle.kts | sort | head -1)
-          if [ -z "$f" ]; then
-            echo "Source tidak ditemukan"; ls -R; exit 1
-          fi
-          echo "DIR=$(dirname "$f")" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: 25
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.8.1'
-      - run: gradle -p "$DIR" build --no-daemon --stacktrace
+          gradle-version: 9.1.0
+      - run: unzip -o ZeyyGuild-tahap1.zip
+      - run: gradle -p ZeyyGuild build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: ZeyyGuild
-          path: ${{ env.DIR }}/build/libs/*.jar
+          path: ZeyyGuild/build/libs/ZeyyGuild.jar
